@@ -58,6 +58,9 @@ jobs:
       - name: Generate Prisma Client (SQLite)
         run: npx prisma generate
 
+      - name: Initialize Ephemeral SQLite Test Database
+        run: npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script | npx prisma db execute --stdin --schema prisma/schema.prisma
+
       - name: Run ESLint
         run: npm run lint
 
@@ -69,6 +72,9 @@ jobs:
 
       - name: Test PostgreSQL Migrations & Engine Integration (PostgreSQL Service)
         run: npm run test:postgres
+
+      - name: Seed Staging Test Accounts
+        run: npm run seed:staging
 
       - name: Run Staging Smoke Test Suite
         run: npm run test:staging
