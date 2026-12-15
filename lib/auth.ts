@@ -5,7 +5,11 @@ import { NextResponse } from 'next/server';
 import { env } from './env';
 
 export const SESSION_COOKIE_NAME = env.APP_ENV === 'staging' ? 'kleindeal_staging_session' : 'kleindeal_session';
-const SESSION_SECRET = env.SESSION_SECRET || 'kleindeal_secure_session_secret_fallback_key_2026';
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (process.env.SUPABASE_JWT_SECRET
+    ? crypto.createHash('sha256').update(`kleindeal-session:${process.env.SUPABASE_JWT_SECRET}`).digest('hex')
+    : 'kleindeal_secure_session_secret_fallback_key_2026');
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export interface SessionPayload {
