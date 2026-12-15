@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import ListingCard from '@/components/ListingCard';
 import ReviewModal from '@/components/ReviewModal';
-import { Listing } from '@/lib/mockData';
+import { Listing } from '@/lib/types';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { 

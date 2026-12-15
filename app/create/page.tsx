@@ -89,9 +89,7 @@ export default function CreateAdPage() {
   const [description, setDescription] = useState('');
 
   // Media & Drag-Drop Reorder
-  const [images, setImages] = useState<string[]>([
-    'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-  ]);
+  const [images, setImages] = useState<string[]>([]);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
   // Category Specific Attributes (Vehicles & Real Estate)
@@ -109,6 +107,7 @@ export default function CreateAdPage() {
   // Submission
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
+  const [savedStatus, setSavedStatus] = useState<'ACTIVE' | 'DRAFT'>('ACTIVE');
   const [errorMessage, setErrorMessage] = useState('');
   const [activePreviewTab, setActivePreviewTab] = useState<'card' | 'details'>('card');
 
@@ -263,7 +262,9 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
           status: statusToSave,
           descriptionDe: description,
           descriptionEn: description,
-          images: images.length > 0 ? images : ['https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'],
+          images,
+          hasVideo,
+          videoUrl: hasVideo && videoUrl ? videoUrl : undefined,
         }),
       });
 
@@ -272,6 +273,7 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
         throw new Error(data.error || 'Fehler beim Speichern der Anzeige.');
       }
 
+      setSavedStatus(statusToSave);
       setIsPublished(true);
       setTimeout(() => {
         router.push('/my-listings');
@@ -299,71 +301,9 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-300 flex items-center gap-1">
-              <span>🚧</span> Vorschau- & Testmodus
+            <span className="text-[11px] font-bold text-[#17A673] bg-[#E9F7F1] px-3 py-1 rounded-full border border-[#17A673]/20 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" /> 100% Kostenlos inserieren
             </span>
-          </div>
-        </div>
-
-        {/* In-Development / Maintenance Status Card */}
-        <div className="mb-8 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-white border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 shadow-subtle space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0">
-                🚧
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-black text-[#151815]">
-                    Plattform-Vorschau & Entwicklungsphase
-                  </h2>
-                  <span className="bg-amber-400 text-[#151815] text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-2xs">
-                    In Vorbereitung
-                  </span>
-                </div>
-                <p className="text-xs text-[#68716A] mt-0.5">
-                  KleinDeal.de wird derzeit für den offiziellen Start fertiggestellt. Das Veröffentlichen neuer Anzeigen ist in Kürze verfügbar!
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Development Status Timeline / Features List */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-            <div className="bg-white border border-[#DEE3DE] rounded-2xl p-3 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#17A673]">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Marktplatz & Suche</span>
-              </div>
-              <p className="text-[11px] text-[#68716A]">100% gebührenfrei & lokale GPS-Umkreissuche aktiv.</p>
-            </div>
-
-            <div className="bg-white border border-[#DEE3DE] rounded-2xl p-3 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#17A673]">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Chat & Angebote</span>
-              </div>
-              <p className="text-[11px] text-[#68716A]">Direktnachrichten & Preisverhandlungen bereit.</p>
-            </div>
-
-            <div className="bg-white border border-[#DEE3DE] rounded-2xl p-3 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#17A673]">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Bewertungssystem</span>
-              </div>
-              <p className="text-[11px] text-[#68716A]">1-5 Sterne Verkäuferbewertungen aktiv.</p>
-            </div>
-
-            <div className="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-amber-800">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                </span>
-                <span>Anzeigen-Freigabe</span>
-              </div>
-              <p className="text-[11px] text-amber-900">Finale Optimierung vor dem offiziellen Start.</p>
-            </div>
           </div>
         </div>
 
@@ -889,7 +829,7 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
                 </span>
               </div>
 
-              {/* Mock Listing Card (How it looks on search page) */}
+              {/* Live Preview Listing Card */}
               <div className="border border-[#DEE3DE] rounded-2xl overflow-hidden bg-white shadow-sm group">
                 {/* Photo Preview */}
                 <div className="relative w-full h-56 sm:h-64 bg-[#F6F7F4] overflow-hidden">
@@ -964,25 +904,26 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  onClick={() => handleSaveListing('DRAFT')}
+                  onClick={() => handleSaveListing('ACTIVE')}
                   className="w-full bg-[#17A673] hover:bg-[#12835B] active:scale-95 text-white font-black text-sm py-4 rounded-2xl shadow-sm hover:shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    <Save className="w-4 h-4" />
+                    <CheckCircle2 className="w-4 h-4" />
                   )}
-                  <span>{isSubmitting ? 'Wird gespeichert...' : 'Anzeige als Entwurf speichern'}</span>
+                  <span>{isSubmitting ? 'Wird veröffentlicht...' : 'Anzeige jetzt veröffentlichen'}</span>
                 </button>
 
-                <div className="p-3 bg-amber-50 rounded-2xl border border-amber-300 text-center space-y-1">
-                  <span className="text-xs font-black text-amber-800 flex items-center justify-center gap-1.5">
-                    <span>🚧</span> Plattform im Aufbau
-                  </span>
-                  <p className="text-[11px] text-amber-900 leading-snug">
-                    Die öffentliche Veröffentlichung wird nach Abschluss der aktuellen Vorbereitungen freigeschaltet. Deine Entwürfe bleiben in deinem Profil gespeichert.
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => handleSaveListing('DRAFT')}
+                  className="w-full bg-white hover:bg-[#F6F7F4] active:scale-95 text-[#151815] border border-[#DEE3DE] font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-3.5 h-3.5 text-[#68716A]" />
+                  <span>Als Entwurf speichern</span>
+                </button>
               </div>
 
               {/* Trust Badge */}
@@ -1002,12 +943,16 @@ Privatverkauf: Keine Garantie, Gewährleistung oder Rücknahme.`;
         {isPublished && (
           <div className="fixed inset-0 bg-[#171A17]/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fadeIn">
             <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center space-y-4 shadow-restrained border border-[#DEE3DE]">
-              <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-2xl font-bold">
-                🚧
+              <div className="w-16 h-16 rounded-full bg-[#E9F7F1] text-[#17A673] mx-auto flex items-center justify-center">
+                <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-xl font-black text-[#151815]">Anzeige sicher gespeichert!</h3>
+              <h3 className="text-xl font-black text-[#151815]">
+                {savedStatus === 'ACTIVE' ? 'Anzeige ist online!' : 'Entwurf gespeichert!'}
+              </h3>
               <p className="text-xs text-[#68716A]">
-                Deine Anzeige wurde als <strong>Entwurf</strong> in deinem Benutzerkonto hinterlegt. Zum offiziellen Start von KleinDeal.de wird sie für alle Käufer online geschaltet.
+                {savedStatus === 'ACTIVE'
+                  ? 'Deine Anzeige wurde erfolgreich veröffentlicht und ist ab sofort für alle Käufer auf KleinDeal.de sichtbar.'
+                  : 'Deine Anzeige wurde als Entwurf in deinem Benutzerkonto gespeichert und kann jederzeit unter „Meine Anzeigen“ veröffentlicht werden.'}
               </p>
             </div>
           </div>

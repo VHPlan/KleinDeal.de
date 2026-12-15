@@ -150,15 +150,10 @@ export default function ProfilePage() {
         if (res.ok) setTransactions(await res.json());
       } else if (tab === 'listings') {
         const res = await fetch('/api/user/listings');
-        let apiListings = [];
-        if (res.ok) apiListings = await res.json();
-        let localCreated: any[] = [];
-        if (typeof window !== 'undefined') {
-          localCreated = JSON.parse(localStorage.getItem('kleindeal_my_created_listings') || '[]');
+        if (res.ok) {
+          const apiListings = await res.json();
+          setUserListings(Array.isArray(apiListings) ? apiListings : []);
         }
-        const combined = [...localCreated, ...apiListings];
-        const unique = Array.from(new Map(combined.map(item => [item.id, item])).values());
-        setUserListings(unique);
       } else if (tab === 'messages') {
         const res = await fetch('/api/conversations');
         if (res.ok) setConversations(await res.json());

@@ -250,7 +250,7 @@ export default function FavoritesPage() {
                         className="relative w-full sm:w-36 h-32 sm:h-24 rounded-xl overflow-hidden bg-[#F6F7F4] shrink-0 border border-[#DEE3DE]"
                       >
                         <Image
-                          src={item.images?.[0] || 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80'}
+                          src={item.images?.[0] || '/images/placeholder.svg'}
                           alt={item.title}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-300"

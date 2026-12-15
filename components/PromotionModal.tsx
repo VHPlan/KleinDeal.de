@@ -25,21 +25,33 @@ export default function PromotionModal({
 
   if (!isOpen) return null;
 
-  const handlePromote = () => {
+  const handlePromote = async () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      // Save promoted listing in localStorage
-      const promoted = JSON.parse(localStorage.getItem('kleindeal_promoted_listings') || '[]');
-      if (!promoted.includes(listingId)) {
-        promoted.push(listingId);
-        localStorage.setItem('kleindeal_promoted_listings', JSON.stringify(promoted));
+    try {
+      const featuredDays = selectedTier === 'turbo' ? 14 : 7;
+      const res = await fetch(`/api/listings/${listingId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          isFeatured: true,
+          featuredDays,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Fehler beim Hervorheben der Anzeige.', 'error');
+        return;
       }
 
-      showToast(`✓ Anzeige "${listingTitle}" wurde erfolgreich hervorgehoben!`, 'success');
+      showToast(`✓ Anzeige "${listingTitle}" wurde für ${featuredDays} Tage hervorgehoben!`, 'success');
       if (onPromoted) onPromoted(selectedTier);
-      setIsProcessing(false);
       onClose();
-    }, 900);
+    } catch {
+      showToast('Verbindungsfehler beim Hervorheben der Anzeige.', 'error');
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -95,16 +107,16 @@ export default function PromotionModal({
                   <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
                   <span>TOP-Anzeige</span>
                 </span>
-                <span className="font-black text-sm text-[#151815]">3,99 €</span>
+                <span className="font-black text-sm text-[#17A673]">Kostenlos</span>
               </div>
               <ul className="text-xs text-[#68716A] space-y-1.5 font-medium">
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-[#17A673]" />
-                  <span>Goldener TOP-Badge</span>
+                  <span>Goldener TOP-DEAL-Badge</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-[#17A673]" />
-                  <span>Ganz oben in Kategorie</span>
+                  <span>Ganz oben in der Suche</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-[#17A673]" />
@@ -125,9 +137,9 @@ export default function PromotionModal({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-[#17A673] bg-[#E9F7F1] px-2.5 py-0.5 rounded-md flex items-center gap-1">
                   <Zap className="w-3 h-3 text-[#17A673]" />
-                  <span>Galerie-Turbo</span>
+                  <span>TOP-Plus</span>
                 </span>
-                <span className="font-black text-sm text-[#151815]">6,99 €</span>
+                <span className="font-black text-sm text-[#17A673]">Kostenlos</span>
               </div>
               <ul className="text-xs text-[#68716A] space-y-1.5 font-medium">
                 <li className="flex items-center gap-1.5">
@@ -140,7 +152,7 @@ export default function PromotionModal({
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-[#17A673]" />
-                  <span>Grüner Leuchtrahmen</span>
+                  <span>14 Tage Laufzeit</span>
                 </li>
               </ul>
             </div>

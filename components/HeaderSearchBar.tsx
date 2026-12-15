@@ -248,8 +248,8 @@ export default function HeaderSearchBar({ onSearchChange }: HeaderSearchBarProps
                     const img = Array.isArray(item.images) && item.images[0]
                       ? item.images[0]
                       : typeof item.images === 'string'
-                        ? JSON.parse(item.images || '[]')[0] || 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=200&q=80'
-                        : 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=200&q=80';
+                        ? JSON.parse(item.images || '[]')[0] || '/images/placeholder.svg'
+                        : '/images/placeholder.svg';
 
                     return (
                       <Link

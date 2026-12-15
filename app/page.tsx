@@ -7,7 +7,7 @@ import ListingCard from '@/components/ListingCard';
 import VideoModal from '@/components/VideoModal';
 import HeroWidget from '@/components/HeroWidget';
 import { useLanguage } from '@/context/LanguageContext';
-import { Listing } from '@/lib/mockData';
+import { Listing } from '@/lib/types';
 import { 
   Search, 
   MapPin, 
@@ -45,7 +45,7 @@ import ListingMapView from '@/components/ListingMapView';
 
 export default function HomePage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const { lang, t } = useLanguage();
   const { showToast } = useToast();
 
@@ -60,16 +60,42 @@ export default function HomePage() {
     }
   };
 
-  const handleSaveSearch = () => {
+  const handleSaveSearch = async () => {
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
+
     const queryDesc = searchQuery || selectedCategory || locationQuery || 'Alle Angebote';
-    const saved = JSON.parse(localStorage.getItem('kleindeal_saved_searches') || '[]');
-    saved.push({
-      id: 'search-' + Date.now(),
-      query: queryDesc,
-      date: new Date().toLocaleDateString('de-DE'),
-    });
-    localStorage.setItem('kleindeal_saved_searches', JSON.stringify(saved));
-    showToast(`✓ Suchauftrag "${queryDesc}" gespeichert! Du wirst bei neuen Angeboten benachrichtigt.`, 'success');
+    try {
+      const res = await fetch('/api/saved-searches', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: queryDesc,
+          query: searchQuery || undefined,
+          categorySlug: selectedCategory || undefined,
+          subcategory: selectedSubcategory || undefined,
+          minPrice: minPrice ? parseFloat(minPrice) : undefined,
+          maxPrice: maxPrice ? parseFloat(maxPrice) : undefined,
+          condition: conditionFilter !== 'all' ? conditionFilter : undefined,
+          locationCity: locationQuery || undefined,
+          radiusKm: radiusFilter !== 'all' ? parseInt(radiusFilter, 10) : 50,
+          deliveryOnly: deliveryFilter === 'versand',
+          alertsEnabled: true,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Suchauftrag konnte nicht gespeichert werden.', 'error');
+        return;
+      }
+
+      showToast(`✓ Suchauftrag "${queryDesc}" gespeichert! Du wirst bei neuen Angeboten benachrichtigt.`, 'success');
+    } catch {
+      showToast('Verbindungsfehler beim Speichern des Suchauftrags.', 'error');
+    }
   };
 
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -407,23 +433,19 @@ export default function HomePage() {
             </div>
 
             {/* Social Proof Trust Stack */}
-            <div className="flex items-center justify-center lg:justify-start gap-3 pt-2 text-xs text-[#68716A]">
-              <div className="flex -space-x-2 overflow-hidden">
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#17A673] text-white text-[10px] font-bold flex items-center justify-center">M</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#12835B] text-white text-[10px] font-bold flex items-center justify-center">A</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#0E6847] text-white text-[10px] font-bold flex items-center justify-center">S</div>
-                <div className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#E9F7F1] text-[#17A673] text-[9px] font-extrabold flex items-center justify-center">+50k</div>
-              </div>
-              <div className="flex items-center gap-1 font-semibold text-[#151815]">
-                <div className="flex text-amber-500">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                </div>
-                <span>4.9/5 von über 50.000+ Nutzern geschätzt</span>
-              </div>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2 text-xs text-[#68716A]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#151815] bg-[#F6F7F4] border border-[#DEE3DE] px-3 py-1.5 rounded-full">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#17A673]" />
+                <span>100% kostenlos inserieren</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#151815] bg-[#F6F7F4] border border-[#DEE3DE] px-3 py-1.5 rounded-full">
+                <MapPin className="w-3.5 h-3.5 text-[#17A673]" />
+                <span>Direkt & lokal in Deutschland</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#151815] bg-[#F6F7F4] border border-[#DEE3DE] px-3 py-1.5 rounded-full">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#17A673]" />
+                <span>Sichere Übergabe mit PIN</span>
+              </span>
             </div>
 
           </div>

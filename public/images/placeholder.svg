@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F6F7F4"/>
+  <rect x="280" y="190" width="240" height="170" rx="20" fill="#EEF1EC" stroke="#DEE3DE" stroke-width="4"/>
+  <circle cx="345" cy="245" r="18" fill="#17A673" fill-opacity="0.25"/>
+  <path d="M300 335L365 270L415 315L455 280L500 335H300Z" fill="#17A673" fill-opacity="0.35"/>
+  <text x="400" y="408" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" fill="#151815">KleinDeal.de</text>
+  <text x="400" y="436" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="500" fill="#68716A">Kein Foto vorhanden</text>
+</svg>

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Listing, formatPrice } from '@/lib/mockData';
+import { Listing, formatPrice } from '@/lib/types';
 import { getCoordinatesForLocation } from '@/lib/geo';
 import { MapPin, Navigation, Eye, Heart, X, ExternalLink, Sparkles } from 'lucide-react';
 

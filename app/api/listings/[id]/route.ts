@@ -63,10 +63,13 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       prisma.favorite.count({ where: { listingId: item.id } }),
     ]);
 
+    const isFeaturedActive = Boolean(
+      item.isFeatured && (!item.featuredUntil || new Date(item.featuredUntil) > new Date())
+    );
+
     return NextResponse.json({
       id: item.id,
       userId: item.userId,
-      isDemo: false,
       title: item.title,
       categorySlug: item.categorySlug,
       categoryNameDe: item.categoryNameDe,
@@ -85,6 +88,9 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       descriptionEn: item.descriptionEn,
       images: JSON.parse(item.images || '[]'),
       hasVideo: item.hasVideo,
+      videoUrl: item.videoUrl || undefined,
+      isFeatured: isFeaturedActive,
+      featuredUntil: item.featuredUntil ? item.featuredUntil.toISOString() : null,
       views: viewsTotal,
       viewsCount: viewsTotal,
       favoritesCount: favoritesTotal,
@@ -146,9 +152,22 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (body.images !== undefined) updateData.images = JSON.stringify(Array.isArray(body.images) ? body.images : []);
 
     // Allowed status transitions
-    const allowedStatuses = ['ACTIVE', 'DRAFT', 'RESERVED', 'SOLD', 'DEACTIVATED', 'REMOVED'];
+    const allowedStatuses = ['ACTIVE', 'DRAFT', 'PAUSED', 'RESERVED', 'SOLD', 'DEACTIVATED', 'REMOVED'];
     if (body.status && allowedStatuses.includes(body.status)) {
       updateData.status = body.status;
+    }
+
+    // Promotion / Featured highlight persistence
+    if (body.isFeatured !== undefined) {
+      updateData.isFeatured = Boolean(body.isFeatured);
+      if (body.isFeatured) {
+        const days = typeof body.featuredDays === 'number' && body.featuredDays > 0 && body.featuredDays <= 30
+          ? body.featuredDays
+          : 7;
+        updateData.featuredUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+      } else {
+        updateData.featuredUntil = null;
+      }
     }
 
     const updated = await prisma.listing.update({

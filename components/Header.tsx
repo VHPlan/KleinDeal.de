@@ -110,16 +110,6 @@ export default function Header({ onSearchChange }: HeaderProps) {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#DEE3DE] shadow-subtle">
-        {/* Top Pre-Launch / In-Development Notice Banner */}
-        <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 text-white px-4 py-1.5 text-center text-[11px] sm:text-xs font-bold shadow-2xs flex items-center justify-center gap-2">
-          <span className="bg-black/20 px-2 py-0.5 rounded text-[10px] tracking-wide uppercase font-black shrink-0">
-            🚧 In Entwicklung
-          </span>
-          <span className="truncate">
-            KleinDeal.de befindet sich im finalen Aufbau. Das Aufgeben neuer Anzeigen wird in Kürze freigeschaltet!
-          </span>
-        </div>
-
         <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 py-2 sm:py-3 gap-2 sm:gap-4">
             

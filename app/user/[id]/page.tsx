@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import ListingCard from '@/components/ListingCard';
 import { useToast } from '@/context/ToastContext';
-import { Listing } from '@/lib/mockData';
+import { Listing } from '@/lib/types';
 import { 
   ArrowLeft, 
   Star, 

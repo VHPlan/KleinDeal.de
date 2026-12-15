@@ -21,7 +21,7 @@ export default function VideoModal({ isOpen, videoUrl, title, onClose }: VideoMo
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
-              <Play className="w-2.5 h-2.5 fill-white" /> DEMO VIDEO
+              <Play className="w-2.5 h-2.5 fill-white" /> PRODUKTVIDEO
             </span>
             <h3 className="font-bold text-sm truncate max-w-md">{title}</h3>
           </div>

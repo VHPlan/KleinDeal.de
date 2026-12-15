@@ -18,7 +18,6 @@ export async function GET(req: Request) {
 
     const formatted = favorites.map((fav) => ({
       id: fav.listing.id,
-      isDemo: false,
       title: fav.listing.title,
       categorySlug: fav.listing.categorySlug,
       categoryNameDe: fav.listing.categoryNameDe,

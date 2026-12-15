@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useFavorites } from '@/context/FavoritesContext';
-import { Listing, formatPrice } from '@/lib/mockData';
+import { Listing, formatPrice } from '@/lib/types';
 import { getDistanceTo } from '@/lib/geo';
 import { MapPin, Play, Heart, ShieldCheck, Sparkles, Eye, Flame, Zap, Gift, Navigation } from 'lucide-react';
 import Image from 'next/image';

@@ -39,44 +39,32 @@ interface MyListingItem {
   postedDate: string;
   views: number;
   favorites: number;
-  isTop?: boolean;
+  isFeatured?: boolean;
 }
 
 export default function MyListingsPage() {
-  const { user, openAuthModal } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [myListings, setMyListings] = useState<MyListingItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'sold'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'active' | 'draft' | 'sold'>('all');
 
   // Promotion Modal State
   const [promoTarget, setPromoTarget] = useState<{ id: string; title: string } | null>(null);
 
   const fetchUserListings = useCallback(async () => {
+    if (!user) {
+      setMyListings([]);
+      setLoading(false);
+      return;
+    }
     try {
-      // First check localStorage for simulated/created listings
-      const localCreated = JSON.parse(localStorage.getItem('kleindeal_my_created_listings') || '[]');
-      const promoted = JSON.parse(localStorage.getItem('kleindeal_promoted_listings') || '[]');
-
-      let apiListings: any[] = [];
-      if (user) {
-        const res = await fetch(`/api/user/listings?userId=${user.id}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) apiListings = data;
-        }
+      const res = await fetch('/api/user/listings');
+      if (res.ok) {
+        const data = await res.json();
+        setMyListings(Array.isArray(data) ? data : []);
       }
-
-      let combined = [...localCreated, ...apiListings];
-
-      // Apply promoted tags
-      combined = combined.map((item) => ({
-        ...item,
-        isTop: item.isTop || promoted.includes(item.id),
-      }));
-
-      setMyListings(combined);
     } catch (e) {
       console.error(e);
     } finally {
@@ -88,54 +76,84 @@ export default function MyListingsPage() {
     fetchUserListings();
   }, [fetchUserListings]);
 
+  // Persist status change to database
+  const updateListingStatus = async (id: string, newStatus: string, successMsg: string, toastType: 'success' | 'info' = 'success') => {
+    try {
+      const res = await fetch(`/api/listings/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Status konnte nicht aktualisiert werden.', 'error');
+        return;
+      }
+      setMyListings((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+      );
+      showToast(successMsg, toastType);
+    } catch {
+      showToast('Verbindungsfehler beim Aktualisieren der Anzeige.', 'error');
+    }
+  };
+
   // Toggle Sold status
   const handleToggleSold = (id: string) => {
-    setMyListings((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newStatus = item.status === 'SOLD' ? 'ACTIVE' : 'SOLD';
-          showToast(
-            newStatus === 'SOLD'
-              ? '✓ Anzeige als "Verkauft" markiert!'
-              : 'Anzeige wieder als "Aktiv" gesetzt.',
-            'success'
-          );
-          return { ...item, status: newStatus };
-        }
-        return item;
-      })
+    const current = myListings.find((item) => item.id === id);
+    if (!current) return;
+    const newStatus = current.status === 'SOLD' ? 'ACTIVE' : 'SOLD';
+    updateListingStatus(
+      id,
+      newStatus,
+      newStatus === 'SOLD'
+        ? '✓ Anzeige als "Verkauft" markiert!'
+        : 'Anzeige wieder als "Aktiv" gesetzt.',
+      'success'
     );
   };
 
   // Toggle Pause status
   const handleTogglePause = (id: string) => {
-    setMyListings((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newStatus = item.status === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
-          showToast(
-            newStatus === 'PAUSED'
-              ? 'Anzeige wurde pausiert.'
-              : '✓ Anzeige wurde wieder aktiviert!',
-            'info'
-          );
-          return { ...item, status: newStatus };
-        }
-        return item;
-      })
+    const current = myListings.find((item) => item.id === id);
+    if (!current) return;
+    const newStatus = current.status === 'PAUSED' ? 'ACTIVE' : 'PAUSED';
+    updateListingStatus(
+      id,
+      newStatus,
+      newStatus === 'PAUSED'
+        ? 'Anzeige wurde pausiert.'
+        : '✓ Anzeige wurde wieder aktiviert!',
+      'info'
     );
   };
 
+  // Publish Draft
+  const handlePublishDraft = (id: string) => {
+    updateListingStatus(id, 'ACTIVE', '✓ Entwurf wurde veröffentlicht und ist jetzt online!', 'success');
+  };
+
   // Delete listing
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('Möchtest du diese Anzeige wirklich unwiderruflich löschen?')) return;
-    setMyListings((prev) => prev.filter((item) => item.id !== id));
-    showToast('Anzeige wurde gelöscht.', 'info');
+    try {
+      const res = await fetch(`/api/listings/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Anzeige konnte nicht gelöscht werden.', 'error');
+        return;
+      }
+      setMyListings((prev) => prev.filter((item) => item.id !== id));
+      showToast('Anzeige wurde gelöscht.', 'info');
+    } catch {
+      showToast('Verbindungsfehler beim Löschen der Anzeige.', 'error');
+    }
   };
 
   // Filter listings by active tab
   const displayedListings = myListings.filter((item) => {
     if (activeTab === 'active') return item.status === 'ACTIVE';
+    if (activeTab === 'draft') return item.status === 'DRAFT';
     if (activeTab === 'sold') return item.status === 'SOLD';
     return true;
   });
@@ -203,6 +221,7 @@ export default function MyListingsPage() {
           {[
             { key: 'all', label: `Alle (${myListings.length})` },
             { key: 'active', label: `Aktiv (${myListings.filter((i) => i.status === 'ACTIVE').length})` },
+            { key: 'draft', label: `Entwürfe (${myListings.filter((i) => i.status === 'DRAFT').length})` },
             { key: 'sold', label: `Verkauft (${myListings.filter((i) => i.status === 'SOLD').length})` },
           ].map((tab) => (
             <button
@@ -254,12 +273,12 @@ export default function MyListingsPage() {
                     className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-[#F6F7F4] shrink-0 border border-[#DEE3DE] hover:opacity-90 transition-opacity block cursor-pointer"
                   >
                     <Image
-                      src={item.images?.[0] || 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80'}
+                      src={item.images?.[0] || '/images/placeholder.svg'}
                       alt={item.title}
                       fill
                       className="object-cover"
                     />
-                    {item.isTop && (
+                    {item.isFeatured && (
                       <div className="absolute top-1.5 left-1.5 bg-amber-400 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5">
                         <Sparkles className="w-2.5 h-2.5 fill-slate-900" />
                         <span>TOP</span>
@@ -275,6 +294,11 @@ export default function MyListingsPage() {
                       {item.status === 'SOLD' && (
                         <span className="text-[10px] font-black text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md border border-rose-200">
                           VERKAUFT
+                        </span>
+                      )}
+                      {item.status === 'DRAFT' && (
+                        <span className="text-[10px] font-black text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                          ENTWURF
                         </span>
                       )}
                       {item.status === 'PAUSED' && (
@@ -312,39 +336,52 @@ export default function MyListingsPage() {
 
                 {/* Right: Actions Buttons */}
                 <div className="flex flex-wrap items-center justify-end gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-[#DEE3DE] shrink-0">
-                  {/* Promote / TOP Button */}
-                  <button
-                    type="button"
-                    onClick={() => setPromoTarget({ id: item.id, title: item.title })}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
-                    <span>Hervorheben</span>
-                  </button>
+                  {item.status === 'DRAFT' ? (
+                    <button
+                      type="button"
+                      onClick={() => handlePublishDraft(item.id)}
+                      className="flex items-center gap-1.5 px-3 py-2 bg-[#17A673] hover:bg-[#12835B] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Jetzt veröffentlichen</span>
+                    </button>
+                  ) : (
+                    <>
+                      {/* Promote / TOP Button */}
+                      <button
+                        type="button"
+                        onClick={() => setPromoTarget({ id: item.id, title: item.title })}
+                        className="flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+                        <span>{item.isFeatured ? 'Hervorgehoben' : 'Hervorheben'}</span>
+                      </button>
 
-                  {/* Mark Sold Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleSold(item.id)}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
-                      item.status === 'SOLD'
-                        ? 'bg-emerald-50 text-[#17A673] border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-[#F6F7F4] hover:bg-[#EEF1EC] text-[#151815] border-[#DEE3DE]'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{item.status === 'SOLD' ? 'Wieder aktiv' : 'Als verkauft'}</span>
-                  </button>
+                      {/* Mark Sold Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSold(item.id)}
+                        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
+                          item.status === 'SOLD'
+                            ? 'bg-emerald-50 text-[#17A673] border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-[#F6F7F4] hover:bg-[#EEF1EC] text-[#151815] border-[#DEE3DE]'
+                        }`}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{item.status === 'SOLD' ? 'Wieder aktiv' : 'Als verkauft'}</span>
+                      </button>
 
-                  {/* Pause Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleTogglePause(item.id)}
-                    className="p-2 bg-[#F6F7F4] hover:bg-[#EEF1EC] text-[#68716A] hover:text-[#151815] border border-[#DEE3DE] rounded-xl transition-colors cursor-pointer"
-                    title={item.status === 'PAUSED' ? 'Aktivieren' : 'Pausieren'}
-                  >
-                    {item.status === 'PAUSED' ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                  </button>
+                      {/* Pause Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePause(item.id)}
+                        className="p-2 bg-[#F6F7F4] hover:bg-[#EEF1EC] text-[#68716A] hover:text-[#151815] border border-[#DEE3DE] rounded-xl transition-colors cursor-pointer"
+                        title={item.status === 'PAUSED' ? 'Aktivieren' : 'Pausieren'}
+                      >
+                        {item.status === 'PAUSED' ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+                      </button>
+                    </>
+                  )}
 
                   {/* Delete Button */}
                   <button
@@ -373,7 +410,7 @@ export default function MyListingsPage() {
           listingTitle={promoTarget.title}
           onPromoted={() => {
             setMyListings((prev) =>
-              prev.map((i) => (i.id === promoTarget.id ? { ...i, isTop: true } : i))
+              prev.map((i) => (i.id === promoTarget.id ? { ...i, isFeatured: true } : i))
             );
           }}
         />

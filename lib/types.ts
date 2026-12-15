@@ -1,5 +1,5 @@
 export function formatPrice(price: number): string {
-  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
 export interface Listing {
@@ -17,15 +17,17 @@ export interface Listing {
   distanceKm: number;
   postedDate: string;
   condition: 'Neu' | 'Wie neu' | 'Gebraucht';
+  status?: string;
   descriptionDe: string;
   descriptionEn: string;
   images: string[];
   hasVideo: boolean;
   videoUrl?: string;
-  isDemo?: boolean;
   slug?: string;
   deliveryOptions?: string;
   shippingAvailable?: boolean;
+  isFeatured?: boolean;
+  featuredUntil?: string | null;
   views?: number;
   favoriteCount?: number;
   seller: {
@@ -41,9 +43,6 @@ export interface Listing {
     identityVerified?: boolean;
   };
 }
-
-
-export const MOCK_LISTINGS: Listing[] = [];
 
 export const GERMANY_CITIES = [
   { name: 'Berlin', plz: '10115', state: 'Berlin' },

@@ -10,7 +10,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
-import { Listing, formatPrice } from '@/lib/mockData';
+import { Listing, formatPrice } from '@/lib/types';
 import { 
   MapPin, 
   Play, 
@@ -445,7 +445,7 @@ export default function ListingDetailPage({ params }: { params: { id: string } }
                 className="relative aspect-[16/10] bg-gradient-to-b from-[#F8FAF8] to-[#EEF1EC] rounded-2xl overflow-hidden group cursor-pointer border border-[#DEE3DE]/60"
               >
                 <Image
-                  src={activeImage || listing.images?.[0] || 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80'}
+                  src={activeImage || listing.images?.[0] || '/images/placeholder.svg'}
                   alt={title}
                   fill
                   priority
@@ -999,7 +999,7 @@ export default function ListingDetailPage({ params }: { params: { id: string } }
           listingId={listing.id}
           listingTitle={title}
           onPromoted={() => {
-            setListing((prev: any) => ({ ...prev, isTop: true }));
+            setListing((prev: any) => ({ ...prev, isFeatured: true, isTop: true }));
           }}
         />
       )}

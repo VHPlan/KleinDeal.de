@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       ];
     }
 
-    let orderBy: any = { createdAt: 'desc' };
+    let orderBy: any = [{ isFeatured: 'desc' }, { createdAt: 'desc' }];
     if (sortBy === 'priceAsc') orderBy = { price: 'asc' };
     if (sortBy === 'priceDesc') orderBy = { price: 'desc' };
 
@@ -71,13 +71,14 @@ export async function GET(req: Request) {
       console.warn('Database listing query notice:', dbErr?.message || dbErr);
     }
 
+    const now = new Date();
     const formattedListings = (realListings || []).map((item) => ({
       id: item.id,
-      isDemo: false,
       title: item.title,
       categorySlug: item.categorySlug,
       categoryNameDe: item.categoryNameDe,
       categoryNameEn: item.categoryNameEn,
+      subcategory: item.subcategory || undefined,
       price: item.price,
       priceType: item.priceType,
       locationCity: item.locationCity,
@@ -85,12 +86,15 @@ export async function GET(req: Request) {
       distanceKm: item.distanceKm,
       postedDate: item.postedDate,
       condition: item.condition,
+      deliveryOptions: item.deliveryOptions || undefined,
       status: item.status,
       descriptionDe: item.descriptionDe,
       descriptionEn: item.descriptionEn,
       images: JSON.parse(item.images || '[]'),
       hasVideo: item.hasVideo,
       videoUrl: item.videoUrl || undefined,
+      isFeatured: Boolean(item.isFeatured && (!item.featuredUntil || new Date(item.featuredUntil) > now)),
+      featuredUntil: item.featuredUntil ? item.featuredUntil.toISOString() : null,
       views: item._count?.views ?? 0,
       viewsCount: item._count?.views ?? 0,
       favoriteCount: item._count?.favorites ?? 0,
@@ -148,7 +152,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Alle Pflichtfelder müssen ausgefüllt werden.' }, { status: 400 });
     }
 
-    const allowedStatuses = ['ACTIVE', 'DRAFT', 'RESERVED', 'SOLD', 'DEACTIVATED'];
+    const allowedStatuses = ['ACTIVE', 'DRAFT', 'PAUSED', 'RESERVED', 'SOLD', 'DEACTIVATED'];
     const listingStatus = allowedStatuses.includes(status) ? status : 'ACTIVE';
 
     const newListing = await prisma.listing.create({

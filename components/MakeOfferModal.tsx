@@ -63,30 +63,34 @@ export default function MakeOfferModal({
 
     setIsSubmitting(true);
     try {
-      // Try sending to backend API
       const res = await fetch('/api/offers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           listingId,
-          sellerId: sellerId || 'demo-seller',
           amount: numAmount,
-          note,
         }),
       });
 
-      // Save locally to user's offers
-      const existingOffers = JSON.parse(localStorage.getItem('kleindeal_sent_offers') || '[]');
-      existingOffers.push({
-        id: 'offer-' + Date.now(),
-        listingId,
-        listingTitle,
-        amount: numAmount,
-        originalPrice: listingPrice,
-        status: 'PENDING',
-        date: new Date().toLocaleDateString('de-DE'),
-      });
-      localStorage.setItem('kleindeal_sent_offers', JSON.stringify(existingOffers));
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Angebot konnte nicht gesendet werden.', 'error');
+        return;
+      }
+
+      // Send optional note as a real message in the linked conversation
+      if (note.trim() && data.conversationId) {
+        try {
+          await fetch('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              conversationId: data.conversationId,
+              content: `Preisvorschlag (${numAmount.toLocaleString('de-DE')} €): ${note.trim()}`,
+            }),
+          });
+        } catch {}
+      }
 
       setIsSuccess(true);
       showToast(`✓ Angebot von ${numAmount.toLocaleString('de-DE')} € an den Verkäufer gesendet!`, 'success');
@@ -95,15 +99,10 @@ export default function MakeOfferModal({
       setTimeout(() => {
         setIsSuccess(false);
         onClose();
-      }, 1800);
+      }, 1500);
     } catch (err) {
       console.error(err);
-      setIsSuccess(true);
-      showToast(`✓ Angebot übermittelt!`, 'success');
-      setTimeout(() => {
-        setIsSuccess(false);
-        onClose();
-      }, 1800);
+      showToast('Verbindungsfehler beim Senden des Angebots.', 'error');
     } finally {
       setIsSubmitting(false);
     }

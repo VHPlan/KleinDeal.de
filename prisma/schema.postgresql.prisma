@@ -85,6 +85,8 @@ model Listing {
   images          String
   hasVideo        Boolean   @default(false)
   videoUrl        String?
+  isFeatured      Boolean   @default(false)
+  featuredUntil   DateTime?
   createdAt       DateTime  @default(now())
 
   favorites       Favorite[]

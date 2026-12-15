@@ -81,6 +81,8 @@ model Listing {
   images          String    // JSON stringified array of image URLs
   hasVideo        Boolean   @default(false)
   videoUrl        String?
+  isFeatured      Boolean   @default(false)
+  featuredUntil   DateTime?
   createdAt       DateTime  @default(now())
 
   favorites       Favorite[]
