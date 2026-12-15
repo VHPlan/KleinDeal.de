@@ -105,6 +105,55 @@ export async function runJob(jobName: string): Promise<JobResult> {
         break;
       }
 
+      // 5. Combined daily maintenance job (Vercel Cron friendly)
+      case 'daily_maintenance': {
+        const now = new Date();
+
+        // A. Match recent listings against saved searches
+        const recentListings = await prisma.listing.findMany({
+          where: {
+            status: 'ACTIVE',
+            createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+          },
+          take: 50,
+        });
+        let matchedAlerts = 0;
+        for (const listing of recentListings) {
+          const res = await matchListingAgainstSavedSearches(listing);
+          matchedAlerts += res.matchedCount;
+        }
+
+        // B. Expire pending offers past expiresAt
+        const expiredOffers = await prisma.offer.updateMany({
+          where: { status: 'PENDING', expiresAt: { lt: now } },
+          data: { status: 'EXPIRED' },
+        });
+
+        // C. Cancel stale handover transactions (>7 days)
+        const timeoutDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+        const staleTx = await prisma.transaction.updateMany({
+          where: { status: 'HANDOVER_PENDING', updatedAt: { lt: timeoutDate } },
+          data: { status: 'CANCELLED' },
+        });
+
+        // D. Expire finished featured promotions
+        const expiredFeatured = await prisma.listing.updateMany({
+          where: { isFeatured: true, featuredUntil: { lt: now } },
+          data: { isFeatured: false, featuredUntil: null },
+        });
+
+        processedCount =
+          matchedAlerts + expiredOffers.count + staleTx.count + expiredFeatured.count;
+        details = {
+          listingsEvaluated: recentListings.length,
+          matchedAlerts,
+          expiredOffers: expiredOffers.count,
+          cancelledTransactions: staleTx.count,
+          expiredFeatured: expiredFeatured.count,
+        };
+        break;
+      }
+
       default:
         throw new Error(`Unknown job name: '${jobName}'.`);
     }

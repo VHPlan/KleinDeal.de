@@ -6,6 +6,17 @@ export async function POST(
   req: Request,
   { params }: { params: { jobName: string } }
 ) {
+  return handleJobRequest(req, params.jobName);
+}
+
+export async function GET(
+  req: Request,
+  { params }: { params: { jobName: string } }
+) {
+  return handleJobRequest(req, params.jobName);
+}
+
+async function handleJobRequest(req: Request, jobName: string) {
   // Authentication check via CRON_SECRET
   const authHeader = req.headers.get('authorization');
   const cronHeader = req.headers.get('x-cron-secret');
@@ -13,8 +24,10 @@ export async function POST(
     ? authHeader.substring(7).trim()
     : cronHeader?.trim();
 
-  if (env.CRON_SECRET) {
-    if (!providedSecret || providedSecret !== env.CRON_SECRET) {
+  const expectedSecret = process.env.CRON_SECRET || env.CRON_SECRET;
+
+  if (expectedSecret) {
+    if (!providedSecret || providedSecret !== expectedSecret) {
       return NextResponse.json(
         { error: 'Nicht autorisierter Aufruf. Ungültiger Cron-Schlüssel.' },
         { status: 401 }
@@ -27,7 +40,6 @@ export async function POST(
     );
   }
 
-  const { jobName } = params;
   const result = await runJob(jobName);
 
   if (!result.success) {
