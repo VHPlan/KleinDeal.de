@@ -877,10 +877,7 @@ export default function HomePage() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        handleSaveSearch();
-                        showToast(`🔔 Suchauftrag für "${locationQuery || 'diese Suche'}" aktiviert! Du erhältst Benachrichtigungen bei neuen Angeboten.`, 'success');
-                      }}
+                      onClick={handleSaveSearch}
                       className="bg-white hover:bg-[#F1F3EE] border border-[#DEE3DE] hover:border-[#17A673] text-[#151815] font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                     >
                       <Bell className="w-3.5 h-3.5 text-amber-500" />
