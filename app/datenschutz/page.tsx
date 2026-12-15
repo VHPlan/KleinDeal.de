@@ -43,7 +43,7 @@ export default function DatenschutzPage() {
                 Verantwortlicher im Sinne der DSGVO für die Datenverarbeitung auf dieser Plattform ist:
               </p>
               <p className="text-xs font-semibold text-[#151815]">
-                KleinDeal.de • E-Mail: <a href="mailto:datenschutz@kleindeal.de" className="text-[#17A673] hover:underline">datenschutz@kleindeal.de</a>
+                Vlas Alexandru (KleinDeal.de) • Königsberger Str. 4d, 76139 Karlsruhe, Deutschland • E-Mail: <a href="mailto:datenschutz@kleindeal.de" className="text-[#17A673] hover:underline">datenschutz@kleindeal.de</a>
               </p>
             </div>
 

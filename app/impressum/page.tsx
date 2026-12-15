@@ -40,10 +40,14 @@ export default function ImpressumPage() {
               </h2>
               <div className="text-sm text-[#4A524D] space-y-1">
                 <p className="font-bold text-[#151815]">KleinDeal.de</p>
-                <p>Betrieben durch: VHPlan Plattform Services</p>
-                <p className="flex items-center gap-2 pt-1 text-xs text-[#68716A]">
-                  <MapPin className="w-3.5 h-3.5 text-[#17A673]" />
-                  Deutschland
+                <p>Betrieben durch: Vlas Alexandru</p>
+                <p className="flex items-start gap-2 pt-1 text-xs text-[#68716A]">
+                  <MapPin className="w-3.5 h-3.5 text-[#17A673] shrink-0 mt-0.5" />
+                  <span>
+                    Königsberger Str. 4d<br />
+                    76139 Karlsruhe<br />
+                    Deutschland
+                  </span>
                 </p>
               </div>
             </div>
